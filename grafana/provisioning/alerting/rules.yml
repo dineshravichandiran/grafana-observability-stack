@@ -1,0 +1,85 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: service-health-alerts
+    folder: Service Health
+    interval: 1m
+    rules:
+      - uid: high-error-rate
+        title: High Error Rate
+        condition: C
+        data:
+          - refId: A
+            datasourceUid: prometheus-ds
+            relativeTimeRange: { from: 300, to: 0 }
+            model:
+              expr: service_error_rate_percent
+              instant: true
+              refId: A
+          - refId: C
+            datasourceUid: "__expr__"
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [15] }
+              refId: C
+        noDataState: NoData
+        execErrState: Error
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "Error rate above 15% for {{ $labels.service }}"
+
+      - uid: high-latency
+        title: High Latency
+        condition: C
+        data:
+          - refId: A
+            datasourceUid: prometheus-ds
+            relativeTimeRange: { from: 300, to: 0 }
+            model:
+              expr: service_latency_ms
+              instant: true
+              refId: A
+          - refId: C
+            datasourceUid: "__expr__"
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [600] }
+              refId: C
+        noDataState: NoData
+        execErrState: Error
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          summary: "p95 latency above 600ms for {{ $labels.service }}"
+
+      - uid: high-memory
+        title: High Memory Usage
+        condition: C
+        data:
+          - refId: A
+            datasourceUid: prometheus-ds
+            relativeTimeRange: { from: 300, to: 0 }
+            model:
+              expr: service_memory_usage_percent
+              instant: true
+              refId: A
+          - refId: C
+            datasourceUid: "__expr__"
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [90] }
+              refId: C
+        noDataState: NoData
+        execErrState: Error
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          summary: "Memory usage above 90% for {{ $labels.service }}"
